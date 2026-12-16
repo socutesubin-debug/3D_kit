@@ -1,19 +1,29 @@
 # 3D Kit
 
-그림을 `input` 폴더에 넣으면 **같은 석고색·조명·카메라로 통일된 3D 석고상**을 자동으로 만들어 주는 도구예요. 웹에서 바로 쓸 수 있는 3D 파일(GLB, 약 1MB)과 사진(webp)이 나와요.
+그림이나 3D 파일을 `input` 폴더에 넣으면, **같은 조명·카메라로 찍은 사진과 웹용 3D, three.js 갤러리**를 자동으로 만들어 주는 도구예요. 어떤 물체든 쓸 수 있어요. 석고상처럼 모두 같은 석고색으로 통일하는 프리셋도 들어 있어요.
 
-2026 폴리텍 졸업전시 웹사이트의 학생 석고상을 만들던 과정을 그대로 자동화했어요. 자세한 과정과 배경은 [docs/제작과정.md](docs/제작과정.md)에 있어요.
+2026 폴리텍 졸업전시 웹사이트의 학생 석고상을 만들던 과정을 자동화하면서 시작했어요. 자세한 과정과 배경은 [docs/제작과정.md](docs/제작과정.md)에 있어요.
 
 ```
 input/이름.png ──▶ ① 3D 만들기 (Hyper3D, 크레딧 사용)
 input/이름.glb ──▶ (이미 있는 3D를 넣으면 ①을 건너뜀)
                     ▼
-                   ② 통일 촬영 (Blender)          → output/이름/preview.png
-                   ③ 웹용 3D (석고색 + 면 줄이기·압축) → output/이름/이름.glb
-                   ④ 웹용 사진                      → output/이름/이름.webp
-                   ⑤ 비교표 (원본 ↔ 결과)            → output/_비교표.png
-                   ⑥ (선택) 다른 프로젝트로 복사
+                   ② 통일 촬영 (Blender)                 → output/이름/preview.png
+                   ③ 웹용 3D (면 줄이기·압축, 석고면 석고색)  → output/이름/이름.glb
+                   ④ 웹용 사진                             → output/이름/이름.webp
+                   ⑤ 비교표 (원본 ↔ 결과)                   → output/_비교표.png
+                   ⑥ three.js 갤러리 + 3D 뷰어              → output/index.html  (npm run view)
+                   ⑦ (선택) 다른 프로젝트로 복사
 ```
+
+## 프리셋
+
+| 프리셋 | 색 | 촬영 | 쓰임 |
+|---|---|---|---|
+| `original` (기본) | 3D의 원래 색·재질 그대로 | 3/4 각도, 가로·세로 모두 화면 안에, 1024×1024 | 모든 물체 |
+| `plaster` | 모두 같은 따뜻한 석고색 (원래 무늬는 밝기만) | 정면, 높이를 맞춰 크기 통일, 960×1120 | 석고상·조각 전시 |
+
+전체 기본은 `kit.local.json`의 `"preset"`으로, 항목마다 다르게 하려면 `"items": { "이름": { "preset": "plaster" } }`로 정해요. `kit.config.json`의 `presets`에 나만의 프리셋을 더 만들 수도 있어요.
 
 ## 준비
 
@@ -52,6 +62,7 @@ API 키를 쓸 때는 `.env.example`을 `.env`로 복사하고 `HYPER3D_API_KEY=
 | `npm run make -- --yes` | 묻지 않고 바로 만들기 |
 | `npm run make -- --force` | 촬영·웹용 파일을 처음부터 다시 만들기 (3D 생성은 다시 안 함) |
 | `npm run watch` | **input 폴더를 지켜보다가 파일이 들어오면 자동 처리** (끄려면 Ctrl + C) |
+| `npm run view` | **three.js 갤러리를 브라우저로 열기** (http://127.0.0.1:8790) |
 | `npm run status` | 항목별 진행 상황 |
 | `npm run sheet` | 비교표만 다시 만들기 |
 | `npm run deliver` | 결과를 다른 프로젝트로 복사 (아래 "다른 프로젝트로 보내기") |
@@ -63,8 +74,11 @@ API 키를 쓸 때는 `.env.example`을 `.env`로 복사하고 `HYPER3D_API_KEY=
 
 `output/_비교표.png`에서 원본 그림과 결과를 나란히 보고, 마음에 안 드는 항목만 설정을 바꿔서 `npm run make`를 다시 실행해요. **바뀐 단계만 다시 만들어요.** 3D 생성은 다시 하지 않아서 크레딧이 들지 않아요.
 
+**갤러리 (`npm run view`)**: 모든 결과를 카드로 보여 주고, 누르면 3D 뷰어가 열려요. 끌어서 돌리기, 휠로 확대, 자동 회전, ← → 다음 항목, GLB 받기가 돼요. `index.html#이름`으로 열면 그 항목이 바로 열려서 항목별 링크로 쓸 수 있어요. three.js 0.160.0을 CDN에서 불러와요. `output` 폴더를 통째로 웹 호스팅에 올리면 그대로 온라인 전시가 돼요. 파일을 더블클릭해서 열면 브라우저 보안 때문에 3D가 안 열려요.
+
 ```
 output/
+  index.html           three.js 갤러리 + 3D 뷰어
   _비교표.png          원본 ↔ 결과 한 장
   이름/
     raw.glb            Hyper3D 원본 (약 25~30MB)
@@ -81,24 +95,28 @@ output/
 ### 항목별 조정 (`items`)
 
 ```json
-{ "items": { "학생A": { "texMix": 0.5 }, "학생B": { "texMix": 0.7, "cut": true } } }
+{ "items": { "학생A": { "preset": "plaster", "texMix": 0.5 }, "학생B": { "preset": "plaster", "texMix": 0.7, "cut": true }, "의자": { "view": "front" } } }
 ```
 
 | 값 | 뜻 | 언제 |
 |---|---|---|
-| `texMix` (0~1, 기본 1.0) | 원래 무늬를 남기는 정도. 1.0 = 눈동자·눈썹이 또렷함, 0.5 = 고전 석고상 느낌 | 진한 머리색, 검은 선글라스가 튀면 낮춤 |
+| `preset` | 이 항목의 프리셋 (`original`, `plaster`, 직접 만든 것) | |
+| `view` | `front` 정면 / `three-quarter` 3/4 각도 | 프리셋 각도가 안 맞을 때 |
+| `texMix` (0~1, 기본 1.0) | (plaster) 원래 무늬를 남기는 정도. 1.0 = 눈동자·눈썹이 또렷함, 0.5 = 고전 석고상 느낌 | 진한 머리색, 검은 선글라스가 튀면 낮춤 |
 | `cut` (true/false) | 받침대 아래 네모 받침 잘라내기 | 3D에 네모 받침이 더 붙어 나왔을 때 |
-| `prompt`, `tier` | 이 항목만 다른 프롬프트·등급 | |
+| `prompt`, `tier` | 이 항목만 다른 Hyper3D 프롬프트·등급 | |
 
 ### 전체 모양 (`style`, `render`, `build`, `thumb`)
 
+프리셋이 이 값들 위에 덮어써요.
+
 | 묶음 | 주요 값 | 기본 |
 |---|---|---|
-| `style` | `ivory` 석고색(선형 RGB), `roughness`, `subsurface` | `[0.74, 0.66, 0.54]` 따뜻한 베이지 |
-| `render` | 촬영 크기, 샘플 수, 렌즈, 화면 채우는 비율 | 960×1120, 96, 85mm, 0.92 |
+| `style` | `color` (original/plaster), `ivory` 석고색(선형 RGB), `roughness`, `subsurface` | 원래 색 / 석고는 `[0.74, 0.66, 0.54]` |
+| `render` | 촬영 크기, 샘플 수, 렌즈, 화면 채우는 비율, `view`, `fit` (both = 가로·세로 모두 / height = 높이만) | 1024×1024, 96, 85mm |
 | `build` | 남길 면 수, 색 그림 크기·형식·품질, 압축 수준 | 10만, 1024, webp, 80, high |
-| `thumb` | 웹 사진 크기, 위 여백, 품질 | 960×1120, 20px, 84 |
-| `generation` | Hyper3D 등급, 프롬프트, 한 번에 최대 개수, 자동 승인 | Gen-2.5-High, 20개, 끔 |
+| `thumb` | 웹 사진 크기, 위 여백, 품질 | 1024×1024, 84 |
+| `generation` | Hyper3D 등급, 한 번에 최대 개수, 자동 승인, `extra`(API 옵션 그대로) | Gen-2.5-High, 20개, 끔 |
 
 `style`, `render`, `build`를 바꾸면 해당 단계만 자동으로 다시 만들어요.
 
@@ -155,6 +173,7 @@ src/
   blender.mjs          Blender 찾기·실행
   optimize.mjs         면 줄이기, 압축, 색 그림 webp
   images.mjs           웹 사진, 비교표
+  viewer.mjs           three.js 갤러리(index.html) 만들기, npm run view 서버
   deliver.mjs          다른 프로젝트로 복사
   config.mjs, util.mjs 설정 읽기, 상태 파일
 blender/

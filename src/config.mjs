@@ -38,13 +38,20 @@ export function loadConfig() {
   return cfg;
 }
 
-/* 한 항목(파일 이름)의 최종 설정: 전체 style에 items[이름]을 덮어씀 */
+/* 한 항목(파일 이름)의 최종 설정: 기본값 ← 프리셋(original / plaster …) ← items[이름]
+   프리셋은 전체(preset) 또는 항목별(items[이름].preset)로 고름 */
 export function itemSettings(cfg, name) {
   const it = (cfg.items && cfg.items[name]) || {};
+  const preset = it.preset || cfg.preset || 'original';
+  const P = (cfg.presets && cfg.presets[preset]) || {};
+  if (!cfg.presets || !cfg.presets[preset]) throw new Error(`프리셋 "${preset}"이 없어요 (kit.config.json의 presets)`);
   return {
-    style: { ...cfg.style, ...(it.texMix !== undefined ? { texMix: it.texMix } : {}) },
+    preset,
+    style: { ...cfg.style, ...(P.style || {}), ...(it.texMix !== undefined ? { texMix: it.texMix } : {}) },
+    render: { ...cfg.render, ...(P.render || {}), ...(it.view ? { view: it.view } : {}) },
+    thumb: { ...cfg.thumb, ...(P.thumb || {}) },
     cut: !!it.cut,
-    prompt: it.prompt || cfg.generation.prompt,
-    tier: it.tier || cfg.generation.tier,
+    prompt: it.prompt ?? P.prompt ?? cfg.generation.prompt ?? '',
+    tier: it.tier || P.tier || cfg.generation.tier,
   };
 }

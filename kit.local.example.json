@@ -1,7 +1,9 @@
 {
+  "preset": "original",
   "items": {
-    "학생A": { "texMix": 0.5 },
-    "학생B": { "texMix": 0.7, "cut": true }
+    "학생A": { "preset": "plaster", "texMix": 0.5 },
+    "학생B": { "preset": "plaster", "texMix": 0.7, "cut": true },
+    "의자": { "view": "front" }
   },
   "generation": {
     "tier": "Gen-2.5-High",

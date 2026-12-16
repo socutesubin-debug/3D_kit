@@ -1,6 +1,7 @@
-# 웹용 3D 만들기 1단계: render.py와 같은 석고색을 GLB 색 그림(baseColor)에 직접 입혀서 저장
+# 웹용 3D 만들기 1단계: (plaster) render.py와 같은 석고색을 GLB 색 그림(baseColor)에 직접 입혀서 저장
 # (웹 3D 화면은 색 그림을 그대로 쓰기 때문에, 색을 그림에 입혀야 사진과 3D 색이 같아짐)
-# job: { glb, out, cut, style: { ivory, texMix, bright, contrast, exportRoughness } }
+# (original) 색은 그대로, 받침 자르기(cut)가 있을 때만 이 단계를 거침
+# job: { glb, out, cut, style: { color, ivory, texMix, bright, contrast, exportRoughness } }
 import bpy, sys, os
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -17,7 +18,7 @@ def to_srgb(c): return np.where(c <= 0.0031308, c * 12.92, 1.055 * np.power(np.c
 a = 1 + S['contrast']; b = S['bright'] - S['contrast'] * 0.5   # Blender Bright/Contrast 노드와 같은 식
 
 done = set()
-for o in meshes:
+for o in (meshes if S.get('color') == 'plaster' else []):   # original이면 색·재질은 그대로 두고 (받침 자르기만 하고) 내보냄
     for slot in o.material_slots:
         bsdf, node = base_color_image(slot.material)
         if not bsdf: continue

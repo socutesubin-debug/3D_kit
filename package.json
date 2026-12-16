@@ -10,6 +10,7 @@
     "doctor": "node src/cli.mjs doctor",
     "make": "node src/cli.mjs make",
     "watch": "node src/cli.mjs watch",
+    "view": "node src/cli.mjs view",
     "status": "node src/cli.mjs status",
     "sheet": "node src/cli.mjs sheet",
     "deliver": "node src/cli.mjs deliver"

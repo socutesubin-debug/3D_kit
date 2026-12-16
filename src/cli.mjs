@@ -2,6 +2,7 @@
 // 3D kit 명령어
 //   npm run make [-- 이름 … --yes --force]  input의 그림·3D를 모두 처리 (새로 만들 게 있으면 크레딧 쓰기 전에 물어봄)
 //   npm run watch                          input 폴더를 지켜보다가 파일이 들어오면 자동 처리
+//   npm run view                           three.js 갤러리를 브라우저로 열기 (output/index.html)
 //   npm run status                         항목별 진행 상황
 //   npm run sheet                          원본과 결과를 한 장에 모은 비교표 (output/_비교표.png)
 //   npm run deliver [-- 이름 …]             결과를 다른 프로젝트로 복사 (kit.local.json의 deliver)
@@ -15,6 +16,7 @@ import { findBlender, blenderVersion } from './blender.mjs';
 import { ensureRaw, finish, rawNeed, paths } from './pipeline.mjs';
 import { makeSheet } from './images.mjs';
 import { deliver } from './deliver.mjs';
+import { writeGallery, serve } from './viewer.mjs';
 
 const argv = process.argv.slice(2), cmd = argv[0] || 'make';
 const flags = new Set(argv.filter((a) => a.startsWith('--')));
@@ -67,7 +69,7 @@ async function make(items, { interactive = true } = {}) {
     try { await finish(cfg, bin, it, { force: flags.has('--force') }); }
     catch (e) { failed.push([it.name, e.message]); }
   }
-  if (ready.length) await sheet();
+  if (ready.length) { await sheet(); const g = writeGallery(cfg); log(`갤러리: ${g.out} (보려면 npm run view)`); }
   if (cfg.deliver && cfg.deliver.enabled) deliver(cfg, ready.map((i) => i.name));
   log(`끝: 완료 ${ready.length - failed.filter(([n]) => ready.some((r) => r.name === n)).length}, 생성 대기 ${waiting.length}, 실패 ${failed.length}`);
   if (waiting.length) log(`  생성 대기: ${waiting.join(', ')}`);
@@ -92,7 +94,7 @@ function status() {
   for (const it of [...all.values()].sort((a, b) => a.name.localeCompare(b.name, 'ko'))) {
     const P = paths(cfg, it.name), S = itemSettings(cfg, it.name), st = loadState(P.dir), has = (f) => (fs.existsSync(f) ? 'O' : '-');
     const raw = rawNeed(cfg, it) === 'file' && !fs.existsSync(P.raw) ? '넣은 3D(처리 전)' : label[rawNeed(cfg, it)];
-    console.log(`${it.name}\t${raw}\t${has(P.preview)}\t${fs.existsSync(P.web) ? ((st.build?.bytes || fs.statSync(P.web).size) / 1048576).toFixed(2) + 'MB' : '-'}\t${has(P.thumb)}\t무늬 ${S.style.texMix}${S.cut ? ', 받침 자르기' : ''}`);
+    console.log(`${it.name}\t${raw}\t${has(P.preview)}\t${fs.existsSync(P.web) ? ((st.build?.bytes || fs.statSync(P.web).size) / 1048576).toFixed(2) + 'MB' : '-'}\t${has(P.thumb)}\t${S.preset}${S.style.color === 'plaster' ? ` 무늬 ${S.style.texMix}` : ''}${S.cut ? ', 받침 자르기' : ''}`);
   }
 }
 
@@ -140,5 +142,6 @@ try {
   else if (cmd === 'sheet') await sheet();
   else if (cmd === 'deliver') deliver(cfg, names.length ? names : [...scanInput(cfg.inputDir).keys()]);
   else if (cmd === 'doctor') await doctor();
-  else { console.log('명령어: make, watch, status, sheet, deliver, doctor'); process.exitCode = 1; }
+  else if (cmd === 'view') serve(cfg, Number(process.env.KIT_PORT) || 8790);
+  else { console.log('명령어: make, watch, view, status, sheet, deliver, doctor'); process.exitCode = 1; }
 } catch (e) { log('오류: ' + e.message); process.exitCode = 1; }

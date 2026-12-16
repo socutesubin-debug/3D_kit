@@ -1,7 +1,7 @@
 // 한 항목(이름)을 처리하는 순서
 //   1) 원본 3D  raw.glb   : input에 이름.glb가 있으면 그대로 쓰고, 없으면 그림을 Hyper3D로 만들어 받음 (크레딧 사용)
-//   2) 미리보기 preview.png: Blender로 같은 석고색·조명·카메라 촬영
-//   3) 웹용 3D  이름.glb   : 석고색을 색 그림에 입힘(Blender) → 면 줄이기·압축
+//   2) 미리보기 preview.png: Blender로 같은 조명·카메라 촬영 (프리셋 plaster면 석고색으로 통일)
+//   3) 웹용 3D  이름.glb   : (plaster면 석고색을 색 그림에 입힘, Blender) → 면 줄이기·압축
 //   4) 웹용 사진 이름.webp : 미리보기를 잘라서 바닥을 아래 끝에 붙임
 // 각 단계는 설정이 바뀌었거나 결과가 없을 때만 다시 함 (state.json에 기록)
 import fs from 'node:fs';
@@ -70,10 +70,11 @@ export async function finish(cfg, bin, it, { force = false } = {}) {
   const base = { v: VERSION, raw: rawKey, style: S.style, cut: S.cut };
   const job = path.join(P.dir, 'job.json');
 
-  const pKey = keyOf({ ...base, render: cfg.render });
+  const plaster = S.style.color === 'plaster';
+  const pKey = keyOf({ ...base, render: S.render });
   if (force || !st.preview || st.preview.key !== pKey || !fs.existsSync(P.preview)) {
-    log(`${it.name}: 촬영 (석고색 무늬 ${S.style.texMix}${S.cut ? ', 네모 받침 자르기' : ''})`);
-    const notes = await runBlender(bin, 'render.py', { glb: P.raw, out: P.preview, cut: S.cut, style: S.style, render: cfg.render }, job);
+    log(`${it.name}: 촬영 (${S.preset}${plaster ? `, 석고색 무늬 ${S.style.texMix}` : ''}${S.cut ? ', 네모 받침 자르기' : ''})`);
+    const notes = await runBlender(bin, 'render.py', { glb: P.raw, out: P.preview, cut: S.cut, style: S.style, render: S.render }, job);
     notes.filter((n) => n.startsWith('KIT_NOTE')).forEach((n) => log(`  ${n.slice(9)}`));
     st.preview = { key: pKey, at: new Date().toISOString() }; saveState(P.dir, st);
   }
@@ -83,16 +84,18 @@ export async function finish(cfg, bin, it, { force = false } = {}) {
     log(`${it.name}: 웹용 3D 만들기`);
     const tmp = path.join(P.dir, 'plaster.glb'); let r;
     try {
-      await runBlender(bin, 'export.py', { glb: P.raw, out: tmp, cut: S.cut, style: S.style }, job);
-      r = await optimizeGLB(tmp, P.web, cfg.build);
+      // 석고색을 입히거나 받침을 자를 때만 Blender를 거침. 원래 색 그대로면 원본을 바로 줄이고 압축
+      const viaBlender = plaster || S.cut;
+      if (viaBlender) await runBlender(bin, 'export.py', { glb: P.raw, out: tmp, cut: S.cut, style: S.style }, job);
+      r = await optimizeGLB(viaBlender ? tmp : P.raw, P.web, cfg.build);
     } finally { fs.rmSync(tmp, { force: true }); fs.rmSync(job, { force: true }); } // 실패해도 중간 파일(수십 MB)은 남기지 않음
     log(`  면 ${Math.round(r.before).toLocaleString()} → ${Math.round(r.after).toLocaleString()}, ${(fs.statSync(P.web).size / 1048576).toFixed(2)}MB`);
     st.build = { key: bKey, faces: r.after, bytes: fs.statSync(P.web).size, at: new Date().toISOString() }; saveState(P.dir, st);
   }
 
-  const tKey = keyOf({ p: pKey, thumb: cfg.thumb });
+  const tKey = keyOf({ p: pKey, thumb: S.thumb });
   if (force || !st.thumb || st.thumb.key !== tKey || !fs.existsSync(P.thumb)) {
-    const bytes = await makeThumb(P.preview, P.thumb, cfg.thumb);
+    const bytes = await makeThumb(P.preview, P.thumb, S.thumb);
     st.thumb = { key: tKey, bytes, at: new Date().toISOString() }; saveState(P.dir, st);
     log(`${it.name}: 웹용 사진 ${Math.round(bytes / 1024)}KB`);
   }
