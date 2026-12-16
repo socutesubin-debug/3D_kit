@@ -1,0 +1,63 @@
+{
+  "input": "input",
+  "output": "output",
+  "blender": "",
+
+  "generation": {
+    "provider": "hyper3d",
+    "tier": "Gen-2.5-High",
+    "prompt": "Classical marble portrait bust of the person in the reference, front facing, round turned pedestal base. Single solid sculpture.",
+    "extra": {},
+    "maxPerRun": 20,
+    "autoApprove": false,
+    "pollTimeoutMin": 25
+  },
+
+  "style": {
+    "ivory": [0.74, 0.66, 0.54],
+    "texMix": 1.0,
+    "bright": 0.08,
+    "contrast": 0.25,
+    "roughness": 0.62,
+    "subsurface": 0.08,
+    "exportRoughness": 0.85
+  },
+
+  "render": {
+    "width": 960,
+    "height": 1120,
+    "samples": 96,
+    "lens": 85,
+    "fill": 0.92,
+    "device": "auto"
+  },
+
+  "build": {
+    "faces": 100000,
+    "simplifyError": 0.01,
+    "normalWeight": 1,
+    "textureSize": 1024,
+    "textureFormat": "webp",
+    "textureQuality": 80,
+    "compressLevel": "high"
+  },
+
+  "thumb": {
+    "width": 960,
+    "height": 1120,
+    "top": 20,
+    "maxWidth": 0.94,
+    "quality": 84,
+    "alphaQuality": 90
+  },
+
+  "items": {},
+
+  "deliver": {
+    "enabled": false,
+    "ids": {},
+    "model": "",
+    "image": "",
+    "embedJs": false
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "items": {
+    "학생A": { "texMix": 0.5 },
+    "학생B": { "texMix": 0.7, "cut": true }
+  },
+  "generation": {
+    "tier": "Gen-2.5-High",
+    "autoApprove": false
+  },
+  "deliver": {
+    "enabled": true,
+    "ids": { "학생A": "04", "학생B": "06" },
+    "model": "C:/작업/내사이트/assets/models/{id}.glb",
+    "image": "C:/작업/내사이트/assets/images/busts/{id}.webp",
+    "embedJs": true,
+    "embedPath": "assets/models/{id}.glb"
+  }
+}

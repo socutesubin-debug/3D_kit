@@ -1,0 +1,8 @@
+node_modules/
+__pycache__/
+.env
+kit.local.json
+input/*
+!input/.gitkeep
+output/*
+!output/.gitkeep
